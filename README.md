@@ -1,4 +1,3 @@
-
 # ProbablyHoops
 
 An independent basketball matchup win-probability predictor and injury-impact simulator.

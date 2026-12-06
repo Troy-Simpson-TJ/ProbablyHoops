@@ -121,11 +121,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)           # tells the browser what it received
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != "HEAD":   # HEAD requests (used by some hosts for health checks) get headers only
+            self.wfile.write(data)
 
     def handle_request(self, method):
         path = self.path.split("?")[0]   # drop anything after "?" in the URL
-        if method == "GET" and path in STATIC_FILES:
+        if path == "/favicon.ico":   # browsers request this automatically; answer "no content" instead of an error
+            return self.send(204, b"", "image/x-icon")
+        if method in ("GET", "HEAD") and path in STATIC_FILES:
             name, ctype = STATIC_FILES[path]
             return self.send(200, (STATIC_DIR / name).read_bytes(), ctype)
         for route_method, pattern, fn in ROUTES:
@@ -157,6 +160,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.handle_request("POST")
+
+    def do_HEAD(self):
+        self.handle_request("HEAD")
 
 
 def main():
