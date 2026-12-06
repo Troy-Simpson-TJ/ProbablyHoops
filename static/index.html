@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProbablyHoops</title>
+<!-- All styling lives in style.css -->
+<link rel="stylesheet" href="/style.css"></head><body>
+<!-- Top bar: wordmark and the reset button -->
+<header><div class="word"><span class="mark" aria-hidden="true"><i></i><i></i></span>ProbablyHoops</div><button id="reset">Reset sample data</button></header>
+<!-- Left column: game list + team ratings. Right column: selected game, post-game cascade, results. -->
+<main>
+ <aside><div class="panel"><h2>Upcoming games</h2><div id="slate"></div></div><div class="panel"><h2>Team ratings</h2><div id="teams"></div></div></aside>
+ <section><div id="detail" class="panel"></div><div id="cascade"></div><div class="panel"><h2>Recent results (frozen pre-game odds)</h2><div id="results"></div></div></section>
+</main>
+<!-- Non-affiliation disclaimer (required) -->
+<footer>ProbablyHoops is an independent analytics tool and is not affiliated with or endorsed by the NBA or any team. Sample data and fictional player names for testing only.</footer>
+<!-- All behaviour lives in app.js. It is loaded last so the page elements above already exist. -->
+<script src="/app.js"></script></body></html>

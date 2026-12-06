@@ -1,0 +1,24 @@
+# Python bytecode caches (created automatically when Python runs your code)
+__pycache__/
+*.pyc
+
+# Local database: created automatically on first run, so it doesn't belong in Git
+probablyhoops.db
+probablyhoops.db-journal
+*.sqlite3
+
+# Secrets: API keys or passwords you may add later (e.g. a data-provider key)
+.env
+
+# Virtual environments, if you create one
+.venv/
+venv/
+
+# Test and tool caches
+.pytest_cache/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
