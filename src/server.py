@@ -21,6 +21,7 @@ Abbreviations used in this file:
 import json
 import os
 import re
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -139,6 +140,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(400, {"error": str(e)})   # the caller sent something invalid
                 except LookupError:
                     return self.send(404, {"error": "Not found"})   # e.g. no game with that id
+                except Exception as e:
+                    # Anything unexpected (a bug, a locked database...). Without this,
+                    # the server would drop the connection and the browser would get an
+                    # EMPTY reply. Instead we print the full error to the server log
+                    # (visible in Render's Logs tab) and send back readable JSON with status 500.
+                    traceback.print_exc()
+                    return self.send(500, {"error": f"Server error: {type(e).__name__}: {e}"})
                 finally:
                     conn.close()   # always runs, even after an error, so we never leak connections
         self.send(404, {"error": "Not found"})

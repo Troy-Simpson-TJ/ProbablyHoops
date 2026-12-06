@@ -15,7 +15,13 @@ let slate=[], sel=null, over={}, cur=null;
 // the answer without freezing the page'. A non-200 reply becomes an Error.
 async function api(url, body){
   const r=await fetch(url, body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  const j=await r.json(); if(!r.ok) throw new Error(j.error); return j;
+  // Read the reply as TEXT first. Calling r.json() directly crashes with "Unexpected end of
+  // JSON input" whenever the reply is empty or not JSON (e.g. a sleeping or crashed server).
+  const text=await r.text(); let j={};
+  try{ j=text?JSON.parse(text):{}; }
+  catch(e){ throw new Error(`Unreadable reply from the server (HTTP ${r.status}). If the site was idle, wait a minute for it to wake up and try again.`); }
+  if(!r.ok) throw new Error(j.error||`Request failed (HTTP ${r.status})`);
+  return j;
 }
 // Small helpers that build pieces of HTML. Template strings (between backticks)
 // let us drop values in with ${...}.
@@ -87,4 +93,5 @@ function showCascade(r){
   $("#cascade").innerHTML=`<div class="panel"><h2>Final: ${r.away} ${r.away_pts}, ${r.home} ${r.home_pts}</h2><p class="mu">Home win probability going in: ${pct(r.pre_home_prob)}</p>
   <table><tr><th>Team</th><th>Elo</th><th>Off EWMA</th><th>Def EWMA</th><th>Next game win%</th></tr>${row(r.away)}${row(r.home)}</table></div>`;
 }
-refresh();   // first load when the page opens
+// First load when the page opens. If it fails, show the reason in the main panel instead of failing silently.
+refresh().catch(e=>{$("#detail").textContent=e.message;});
